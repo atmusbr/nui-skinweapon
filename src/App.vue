@@ -145,7 +145,9 @@ onUnmounted(() => {
         <div
           :class="[
             'absolute -top-[34.5rem] -left-[30rem] w-[60rem] h-[60rem] opacity-40',
-            settings.grayscale ? 'bg-shadow-circle-grayscale' : 'bg-shadow-circle',
+            settings.grayscale
+              ? 'bg-shadow-circle-grayscale'
+              : 'bg-shadow-circle',
           ]"
         ></div>
         <Logo
@@ -157,7 +159,9 @@ onUnmounted(() => {
         <div
           :class="[
             'absolute -top-[17.5rem] -left-[15.5rem] w-[60rem] h-[60rem] opacity-20',
-            settings.grayscale ? 'bg-shadow-circle-grayscale' : 'bg-shadow-circle',
+            settings.grayscale
+              ? 'bg-shadow-circle-grayscale'
+              : 'bg-shadow-circle',
           ]"
         ></div>
         <Logo
@@ -169,7 +173,9 @@ onUnmounted(() => {
         <div
           :class="[
             'absolute -bottom-[15rem] -right-[8.25rem] w-[46rem] h-[45rem] opacity-40',
-            settings.grayscale ? 'bg-shadow-circle-grayscale' : 'bg-shadow-circle',
+            settings.grayscale
+              ? 'bg-shadow-circle-grayscale'
+              : 'bg-shadow-circle',
           ]"
         ></div>
         <Logo
@@ -181,14 +187,19 @@ onUnmounted(() => {
         <div
           :class="[
             'absolute -bottom-[20.5rem] -right-[17.5rem] w-[60rem] h-[60rem] opacity-20',
-            settings.grayscale ? 'bg-shadow-circle-grayscale' : 'bg-shadow-circle',
+            settings.grayscale
+              ? 'bg-shadow-circle-grayscale'
+              : 'bg-shadow-circle',
           ]"
         ></div>
       </div>
 
       <div class="absolute top-16 right-16 flex items-center gap-3">
         <Gemstone
-          :class="['w-6 h-6', settings.grayscale ? 'text-white/30' : 'text-main']"
+          :class="[
+            'w-6 h-6',
+            settings.grayscale ? 'text-white/30' : 'text-main',
+          ]"
         />
         <span class="text-xl font-bold">{{ money(settings.gemstone) }}</span>
       </div>

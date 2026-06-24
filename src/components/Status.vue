@@ -27,7 +27,10 @@ const settings = useSettingsStore();
     </div>
     <div class="bg-white/5 rounded-full h-1.5 w-full">
       <div
-        :class="['rounded-full h-full', settings.grayscale ? 'bg-white' : 'bg-main']"
+        :class="[
+          'rounded-full h-full',
+          settings.grayscale ? 'bg-white' : 'bg-main',
+        ]"
         :style="{ width: settings.adjustPercent(percentage) + '%' }"
       ></div>
     </div>

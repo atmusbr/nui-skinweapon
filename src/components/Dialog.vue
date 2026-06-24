@@ -30,17 +30,17 @@ defineEmits(["close"]);
 @keyframes bounce-in {
   0% {
     opacity: 0;
-    transform:scale(0.3);
+    transform: scale(0.3);
   }
   50% {
     opacity: 1;
-    transform:scale(1.05);
+    transform: scale(1.05);
   }
   70% {
-    transform:scale(0.9);
+    transform: scale(0.9);
   }
   to {
-    transform:scale(1);
+    transform: scale(1);
   }
 }
 .bounce-leave-active {
