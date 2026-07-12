@@ -238,7 +238,7 @@ onUnmounted(() => {
             ></div>
             <Scribble
               :class="[
-                'absolute bottom-[12.5rem] right-[5.75rem] w-[36rem] h-[35rem]',
+                'absolute -bottom-[12.5rem] -right-[5.75rem] w-[36rem] h-[35rem]',
                 theme.grayscale ? 'text-white opacity-50' : 'text-main',
               ]"
             />
