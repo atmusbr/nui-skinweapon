@@ -3,6 +3,7 @@ import { useSettingsStore } from "@stores/settings";
 import { formatNumber } from "@utils/formatNumber";
 import Check from "@icons/Check.vue";
 import Gemstone from "@icons/Gemstone.vue";
+import { theme } from "@/stores/theme";
 
 const props = defineProps({
   id: { type: Number, required: true },
@@ -12,15 +13,15 @@ const props = defineProps({
   price: { type: Number, default: 0 },
 });
 
-const settings = useSettingsStore();
+const store = useSettingsStore();
 
 const select = (id) => {
   if (props.skin) {
-    settings.skin_selected = id;
-    settings.selectSkin();
+    store.skin_selected = id;
+    store.selectSkin();
   } else {
-    settings.store_selected = id;
-    settings.selectStore();
+    store.store_selected = id;
+    store.selectStore();
   }
 };
 </script>
@@ -29,8 +30,8 @@ const select = (id) => {
   <div
     :class="[
       'flex items-center justify-between gap-2 overflow-hidden rounded px-6 h-14 min-h-14 max-h-14 transition-colors',
-      (skin ? id === settings.skin_selected : id === settings.store_selected)
-        ? settings.grayscale
+      (skin ? id === store.skin_selected : id === store.store_selected)
+        ? theme.grayscale
           ? 'bg-white text-black'
           : 'bg-main text-mainText'
         : 'bg-from/40 text-white/50 hover:bg-from/70 cursor-pointer',
@@ -43,11 +44,11 @@ const select = (id) => {
         v-if="active"
         :class="[
           'w-4 h-4 transition-colors',
-          id === settings.skin_selected
-            ? settings.grayscale
+          id === store.skin_selected
+            ? theme.grayscale
               ? 'text-black/30'
               : 'text-white'
-            : settings.grayscale
+            : theme.grayscale
               ? 'text-white/30'
               : 'text-main',
         ]"
@@ -57,11 +58,11 @@ const select = (id) => {
       <Gemstone
         :class="[
           'w-4 h-4 transition-colors',
-          id === settings.store_selected
-            ? settings.grayscale
+          id === store.store_selected
+            ? theme.grayscale
               ? 'text-black/30'
               : 'text-white'
-            : settings.grayscale
+            : theme.grayscale
               ? 'text-white/30'
               : 'text-main',
         ]"

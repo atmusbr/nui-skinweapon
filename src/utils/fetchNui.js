@@ -1,26 +1,27 @@
-import axios from "axios";
-
 /**
- * Chamada NUI via axios. "Theme" é buscado no resource "vrp"; o resto no resource
- * pai (FiveM). Retorna os dados ou `false` em caso de falha/resposta vazia.
- * @param {string} method
- * @param {object} [data]
- * @returns {Promise<any|false>}
+ * Realiza uma chamada NUI para o resource do FiveM via fetch nativo.
+ * @param {string} method - Nome do callback NUI registrado no client.
+ * @param {object} [data] - Dados enviados no corpo da requisição.
+ * @param {string} [resource] - Nome do resource (sobrescreve o detectado).
+ * @returns {Promise<any>} Resposta (JSON) do callback.
+ * @throws {Error} Quando a resposta HTTP não for ok.
  */
-export default async function fetchNui(method, data) {
-  try {
-    const resource =
-      typeof GetParentResourceName === "function"
-        ? GetParentResourceName()
-        : "nui-fallback";
-    const response = await axios.post(
-      `https://${"Theme" === method ? "vrp" : resource}/${method}`,
-      data ?? {},
-    );
-    const result = response.data;
-    if (!result) return false;
-    return result || {};
-  } catch {
-    return false;
+export default async function fetchNui(method, data, resource) {
+  const resourceName =
+    resource ??
+    (typeof GetParentResourceName === "function"
+      ? GetParentResourceName()
+      : "nui-fallback");
+
+  const response = await fetch(`https://${resourceName}/${String(method)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data ?? {}),
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error on ${String(method)}: ${response.status}`);
   }
+
+  return await response.json();
 }

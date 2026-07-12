@@ -1,7 +1,7 @@
 /**
- * Formatação de número com `Intl.NumberFormat` reusado. Construir o formatter é
- * caro; em grid/lista `format()` roda por célula a cada render. Instância única,
- * saída idêntica.
+ * Formatadores numéricos com instâncias `Intl.NumberFormat` reusadas.
+ * Construir um `Intl.NumberFormat` é caro; em listas/grids que formatam por
+ * célula a cada render isso pesa no CEF. Reusar a instância dá saída idêntica.
  */
 const numberFormatter = new Intl.NumberFormat("pt-BR");
 

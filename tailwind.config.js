@@ -26,14 +26,35 @@ export default {
         to: "rgb(var(--to))",
       },
       backgroundImage: {
-        // Fade nas duas bordas (3 gradientes "to right" + 3 "to left").
         default:
-          "linear-gradient(to right, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0) 40%), linear-gradient(to right, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0) 40%), linear-gradient(to right, rgb(var(--from) / 0.25), rgb(var(--to) / 0) 40%), linear-gradient(to left, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0) 40%), linear-gradient(to left, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0) 40%), linear-gradient(to left, rgb(var(--from) / 0.25), rgb(var(--to) / 0) 40%)",
-        full: "linear-gradient(to bottom right, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / var(--tw-bg-opacity, 0.9)))",
+          "linear-gradient(to right, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0) 40%), linear-gradient(to left, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0) 40%)",
+        "default-full":
+          "linear-gradient(to right, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0.9))",
+        "default-inverted":
+          "linear-gradient(to left, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0) 30%)",
         "shadow-circle":
           "radial-gradient(circle, rgb(var(--main)), rgb(var(--main) / 0) 75%)",
         "shadow-circle-grayscale":
-          "radial-gradient(circle, #c8c8c8, hsla(0, 0%, 78%, 0) 75%)",
+          "radial-gradient(circle, rgb(200 200 200), rgb(200 200 200 / 0) 75%)",
+      },
+      keyframes: {
+        dash: {
+          "0%": { strokeDasharray: "1, 200", strokeDashoffset: "0" },
+          "50%": { strokeDasharray: "89, 200", strokeDashoffset: "-35" },
+          "100%": { strokeDasharray: "89, 200", strokeDashoffset: "-124" },
+        },
+        progress: {
+          "0%": { width: "100%" },
+          "100%": { width: "0%" },
+        },
+        rotate: {
+          "100%": { transform: "rotate(360deg)" },
+        },
+      },
+      animation: {
+        dash: "dash 1.75s ease-in-out infinite",
+        progress: "progress var(--timeout, 5s) linear",
+        rotate: "rotate 1.5s linear infinite",
       },
     },
   },

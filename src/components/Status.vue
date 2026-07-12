@@ -1,4 +1,5 @@
 <script setup>
+import { theme } from "@/stores/theme";
 import { useSettingsStore } from "@stores/settings";
 
 defineProps({
@@ -7,7 +8,7 @@ defineProps({
   percentage: { type: Number, required: true },
 });
 
-const settings = useSettingsStore();
+const store = useSettingsStore();
 </script>
 
 <template>
@@ -18,7 +19,7 @@ const settings = useSettingsStore();
           :is="icon"
           :class="[
             'w-4 h-4 text-main',
-            settings.grayscale ? 'text-white/30' : 'text-main',
+            theme.grayscale ? 'text-white/30' : 'text-main',
           ]"
         />
         <span class="font-semibold">{{ title }}</span>
@@ -29,9 +30,9 @@ const settings = useSettingsStore();
       <div
         :class="[
           'rounded-full h-full',
-          settings.grayscale ? 'bg-white' : 'bg-main',
+          theme.grayscale ? 'bg-white' : 'bg-main',
         ]"
-        :style="{ width: settings.adjustPercent(percentage) + '%' }"
+        :style="{ width: store.adjustPercent(percentage) + '%' }"
       ></div>
     </div>
   </div>

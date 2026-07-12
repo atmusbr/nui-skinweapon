@@ -1,45 +1,34 @@
 /**
- * Mock de ambiente NUI (FiveM) para rodar no navegador durante o dev.
+ * Mock de ambiente NUI (FiveM) para rodar a interface no navegador durante o dev.
  *
- * Fora do jogo não existe `GetParentResourceName`, as chamadas NUI
- * (`https://<resource>/<callback>`) não resolvem, e o client nunca dispara os
- * `SendNUIMessage`. Este módulo simula tudo isso.
- *
- * IMPORTANTE: o `fetchNui` deste projeto usa **axios** (XHR), não `window.fetch`,
- * então o patch é feito no `axios.defaults.adapter`. URLs NUI são respondidas
- * pelo mapa de callbacks; qualquer outra URL (ex.: a fonte/o theme.json externo)
- * cai no adapter real.
- *
- * Todo o corpo fica atrás de `import.meta.env.DEV && isBrowser()`, então em
- * produção (`vite build`) vira código morto e some do bundle, e dentro do CEF do
- * FiveM não ativa.
+ * Fora do jogo não existe `GetParentResourceName`, o `fetch` para
+ * `https://<resource>/<callback>` não resolve, e o client nunca dispara os
+ * `SendNUIMessage`. Este módulo simula tudo isso. Todo o corpo fica atrás de
+ * `import.meta.env.DEV && isBrowser()`, então em produção (`vite build`) vira
+ * código morto e some do bundle, e dentro do CEF do FiveM não ativa.
  */
-import axios from "axios";
 import isBrowser from "@utils/isBrowser";
 
 if (import.meta.env.DEV && isBrowser()) {
-  const RESOURCE = "skinweapon";
   const THEME_URL = "https://cdn.atmus.dev.br/theme.json";
-  const BACKGROUND_URL = "https://cdn.atmus.dev.br/background-blur.jpg";
+  const BACKGROUND_URL = "https://cdn.atmus.dev.br/background.jpg";
   const FAVICON_URL = "https://cdn.atmus.dev.br/favicon.png";
+
+  const RESOURCE = "skinweapon";
 
   // 1) Stub do resource name (usado por fetchNui/registerTheme).
   if (typeof window.GetParentResourceName !== "function") {
     window.GetParentResourceName = () => RESOURCE;
   }
 
-  // 2) Intercepta as chamadas NUI no nível do axios (XHR), roteando por callback.
-  //    `Theme` busca o JSON real de fora; os de ação logam e devolvem {} ou true.
-  const realAdapter = axios.getAdapter(axios.defaults.adapter);
-  const NUI_URL = new RegExp(
-    `^https?://(?:${RESOURCE}|vrp|nui-fallback)/(.+)$`,
-  );
-
+  // 2) Intercepta as chamadas NUI (https://<resource>/<callback>).
+  const realFetch = window.fetch.bind(window);
   let themeCache = null;
+
   const getTheme = async () => {
     if (themeCache) return themeCache;
     try {
-      const res = await fetch(THEME_URL);
+      const res = await realFetch(THEME_URL);
       themeCache = await res.json();
     } catch (err) {
       console.warn("[mock] falha ao buscar theme.json, usando defaults", err);
@@ -56,34 +45,38 @@ if (import.meta.env.DEV && isBrowser()) {
     Mouse: () => ({}),
     Active: (b) => (console.log("[mock] Active (equipar)", b), true),
     Inactive: (b) => (console.log("[mock] Inactive (desequipar)", b), true),
-    Buy: (b) => (console.log("[mock] Buy", b), {}),
-    Transfer: (b) => (console.log("[mock] Transfer", b), {}),
+    Buy: async (b) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      console.log("[mock] Buy", b);
+      return {}
+    },
+    Transfer: async (b) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      console.log("[mock] Transfer", b);
+      return {}
+    },
     Close: () => (console.log("[mock] Close"), {}),
   };
 
-  axios.defaults.adapter = async (config) => {
-    const url = config.url ?? "";
-    const match = NUI_URL.exec(url);
-    if (!match) return realAdapter(config);
+  window.fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : (input?.url ?? "");
+    const match = /^https?:\/\/(?:skinweapon|vrp|nui-fallback)\/(.+)$/.exec(url);
+    if (!match) return realFetch(input, init);
 
     const method = match[1];
     let body = {};
     try {
-      if (config.data) body = JSON.parse(config.data);
+      if (init?.body) body = JSON.parse(init.body);
     } catch {
       /* corpo não-JSON, ignora */
     }
     const handler = callbacks[method];
-    if (!handler) console.warn("[mock] callback NUI sem handler:", method);
+    if (!handler) console.warn("[mock] callback não mapeado:", method, body);
     const data = handler ? await handler(body) : {};
-    return {
-      data: data ?? {},
+    return new Response(JSON.stringify(data ?? {}), {
       status: 200,
-      statusText: "OK",
-      headers: { "content-type": "application/json" },
-      config,
-      request: {},
-    };
+      headers: { "Content-Type": "application/json" },
+    });
   };
 
   // 3) Favicon + fundo (simula a cena do jogo atrás da NUI transparente).
@@ -159,11 +152,13 @@ if (import.meta.env.DEV && isBrowser()) {
 
   window.nui = {
     send,
+    notify: (type, title, text) =>
+      send("Notify", { Type: type, Title: title, Message: text }),
     open: () => send("Open"),
     hide: () => send("Hide"),
     gemstone: (n) => send("Gemstone", n),
-    skins: (arr) => send("Skins", arr ?? SKINS),
-    store: (arr) => send("Store", arr ?? STORE),
+    skins: (arr) => send("Skins", arr ?? [SKINS]),
+    store: (arr) => send("Store", arr ?? [STORE]),
   };
 
   const seed = () => {
@@ -176,12 +171,15 @@ if (import.meta.env.DEV && isBrowser()) {
     console.log(
       [
         "%c[mock] Helpers de teste (window.nui):",
-        "  nui.open()                       // abre a NUI",
-        "  nui.hide()                       // fecha",
-        "  nui.gemstone(100000)             // define saldo de gemas",
-        "  nui.skins([...])                 // popula minhas skins (default: exemplo)",
-        "  nui.store([...])                 // popula a loja (default: exemplo)",
-        "  nui.send('Acao', { ... })        // dispara qualquer message",
+        "  nui.notify('verde', 'Título', 'Mensagem')         // toast verde",
+        "  nui.notify('vermelho', 'Erro', 'Algo deu errado') // toast vermelho",
+        "  nui.notify('amarelo', 'Aviso', 'Atenção')         // toast amarelo",
+        "  nui.open()                                        // abre a NUI",
+        "  nui.hide()                                        // fecha",
+        "  nui.gemstone(100000)                              // define saldo de gemas",
+        "  nui.skins([...])                                  // popula minhas skins (default: exemplo)",
+        "  nui.store([...])                                  // popula a loja (default: exemplo)",
+        "  nui.send('Acao', { ... })                         // dispara qualquer message",
       ].join("\n"),
       "font-weight:bold",
     );
