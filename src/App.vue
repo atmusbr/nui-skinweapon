@@ -117,14 +117,13 @@ const mousemove = (e) => {
 };
 
 const mousedown = (e) => {
-  if (
-    ("Skins" == store.page && !store.skin_selected) ||
-    ("Store" == store.page && !store.store_selected)
-  )
-    return;
   startX = e.pageX;
   startY = e.pageY;
   store.is_pressing = true;
+};
+
+const wheel = (e) => {
+  fetchNui("Zoom", { Direction: Math.sign(e.deltaY) });
 };
 
 useNuiEvent("Notify", (e) => {
@@ -341,6 +340,7 @@ onUnmounted(() => {
         @mousedown="mousedown"
         @mousemove="mousemove"
         @mouseup="mouseup"
+        @wheel.prevent="wheel"
       ></div>
 
       <Transition name="fade-right">
